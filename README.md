@@ -1,6 +1,9 @@
 # 💬 Bra Surr - Ninnie Dahlström
 
-**Kod:** https://github.com/nninnie/BraSurr · **Portfolio:** https://nninnie.se
+**Live:** https://brasurr-ninnie-bkf7g5ecevacb8f3.swedencentral-01.azurewebsites.net · **Kod:** https://github.com/nninnie/BraSurr · **Portfolio:** https://nninnie.se
+
+> **Testa direkt:** logga in med `demo` (medlem) eller `demo_mod` (moderator). Lösenordet står på inloggningssidan.
+> Första sidladdningen kan ta en halv minut, eftersom gratisplanen i Azure somnar när ingen använder den.
 
 <p align="center">
   <img src="docs/bra-surr-start.png" alt="Startsidan i Bra Surr med kategorier i sektioner" width="1100"/>
@@ -172,6 +175,36 @@ dotnet user-secrets set "Admin:UserName" "ditt-namn"
 dotnet user-secrets set "Admin:Password" "ditt-lösenord"
 ```
 
+**Demokonton (valfritt):** sätt ett lösenord för `demo` och `demo_mod`, så visas de på inloggningssidan.
+
+```
+dotnet user-secrets set "Demo:Password" "demo1234"
+```
+
+---
+
+## ☁️ Publicerad på Azure
+
+Live-demon ligger på **Azure App Service** (Windows, gratisplanen F1, Sweden Central) och publiceras från Visual Studio med **Publish**.
+
+Inställningarna ligger i Azure under **Settings → Environment variables**, inte i koden. `__` (två understreck) betyder samma sak som `:` i `appsettings.json`.
+
+| Inställning | Värde | Varför |
+|---|---|---|
+| `ConnectionStrings__DefaultConnection` | `Data Source=D:\home\data\brasurr.db` | Databasen ligger utanför appens mapp och skrivs inte över vid nästa publicering |
+| `WEBSITE_TIME_ZONE` | `W. Europe Standard Time` | Svensk tid i stället för UTC |
+| `Admin__UserName` / `Admin__Password` | hemligt | Adminkontot skapas vid start |
+| `Demo__Password` | offentligt | Demokontona `demo` och `demo_mod` skapas och visas på inloggningssidan |
+
+Så gick publiceringen till:
+
+1. Högerklicka på projektet **BraSurr** → **Publish** → **Azure** → **Azure App Service (Windows)**
+2. **Create new**: ny resursgrupp och en hosting-plan med storleken **Free (F1)**
+3. Lägg in inställningarna ovan i Azure-portalen och klicka **Apply** → **Confirm**
+4. Klicka **Publish** i Visual Studio
+
+SQLite skapar inte mappar själv, så appen skapar mappen för databasen vid start. Sedan skapas tabellerna med migreringarna och fylls med exempeldata.
+
 ---
 
 ## 🧩 Arbetssätt och lärdomar
@@ -186,6 +219,8 @@ Lärdomar:
 - `section` och `page` är reserverade ord i Razor
 - Att HTML-koda först och sedan byta ut citat är enklare och säkrare än att rensa HTML efteråt
 - AI är ett bra verktyg när jag förstår och godkänner varje steg
+- I Azure måste man kolla storleken på hosting-planen. Standardvalet S1 kostar pengar, men Free (F1) räcker för en demo
+- Inställningarna i Azure sparas först när man klickar **Apply** längst ner och **Confirm**
 
 ---
 
