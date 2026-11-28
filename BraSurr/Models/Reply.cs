@@ -1,19 +1,20 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace BraSurr.Models
+namespace BraSurr.Models;
+
+// Ett svar i en tråd.
+public class Reply
 {
-    public class Reply
-    {
-        [Key]
-        public int Id { get; set; }
-        
-        [Required]
-        public string BodyText { get; set; }
-        public DateTime Date { get; set; }
+    public int Id { get; set; }
 
-        public int SubjectId { get; set; }
-        [ForeignKey("SubjectId")]
-        public Subject Subject { get; set; }
-    }
+    [Required]
+    public string BodyText { get; set; } = "";
+
+    public DateTime Date { get; set; } = DateTime.Now;
+
+    public int SubjectId { get; set; }
+    public Subject Subject { get; set; } = null!;
+
+    public string? AuthorId { get; set; }
+    public AppUser? Author { get; set; }
 }

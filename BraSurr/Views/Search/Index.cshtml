@@ -1,0 +1,43 @@
+@model SearchViewModel
+@{
+    ViewData["Title"] = Model.Query == "" ? "Sök" : $"Sök: {Model.Query}";
+}
+
+<div class="crumb"><a asp-controller="Category" asp-action="Index">Forum</a> › <span>Sök</span></div>
+
+<h1>Sök</h1>
+
+<form asp-action="Index" method="get" class="search-page-form" role="search">
+    <label for="q" class="visually-hidden">Sökord</label>
+    <input id="q" name="q" value="@Model.Query" placeholder="Sök i trådar och inlägg…" minlength="2" />
+    <button type="submit" class="btn btn-primary">Sök</button>
+</form>
+
+@if (Model.Query.Length is > 0 and < 2)
+{
+    <p class="hint">Skriv minst två tecken.</p>
+}
+else if (Model.Query != "")
+{
+    <p class="sub">@Model.TotalHits @(Model.TotalHits == 1 ? "träff" : "träffar") på ”@Model.Query”</p>
+
+    <partial name="_Pager" model="Model.Pager" />
+
+    @foreach (var hit in Model.Hits)
+    {
+        var postPage = Paging.TotalPages(hit.PostNumber, Paging.PostsPerPage);
+        <article class="search-hit">
+            <header class="post-head">
+                <span>@hit.CategoryTitle · @TimeFormat.Show(hit.Date) · av @(hit.AuthorName ?? "borttagen användare")</span>
+                <span>#@hit.PostNumber</span>
+            </header>
+            <div class="search-body">
+                <a class="title" asp-controller="Subject" asp-action="Index" asp-route-id="@hit.SubjectId"
+                   asp-route-page="@postPage" asp-fragment="post-@hit.PostNumber">@hit.SubjectTitle</a>
+                <p>@hit.Snippet</p>
+            </div>
+        </article>
+    }
+
+    <partial name="_Pager" model="Model.Pager" />
+}

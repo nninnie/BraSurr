@@ -1,0 +1,32 @@
+@model PagerModel
+
+@* Sidbläddring. Visas bara när det finns mer än en sida. *@
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="Sidor">
+        @if (Model.Page > 1)
+        {
+            <a asp-controller="@Model.Controller" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues"
+               asp-route-page="@(Model.Page - 1)">‹ Förra</a>
+        }
+
+        @for (var i = 1; i <= Model.TotalPages; i++)
+        {
+            if (i == Model.Page)
+            {
+                <span class="current" aria-current="page">@i</span>
+            }
+            else
+            {
+                <a asp-controller="@Model.Controller" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues"
+                   asp-route-page="@i">@i</a>
+            }
+        }
+
+        @if (Model.Page < Model.TotalPages)
+        {
+            <a asp-controller="@Model.Controller" asp-action="@Model.Action" asp-all-route-data="Model.RouteValues"
+               asp-route-page="@(Model.Page + 1)">Nästa ›</a>
+        }
+    </nav>
+}

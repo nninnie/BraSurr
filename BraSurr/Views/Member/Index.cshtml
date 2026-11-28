@@ -1,0 +1,41 @@
+@model MemberViewModel
+@{
+    ViewData["Title"] = Model.User.UserName;
+}
+
+<div class="crumb"><a asp-controller="Category" asp-action="Index">Forum</a> › Medlemmar › <span>@Model.User.UserName</span></div>
+
+<section class="panel profile">
+    <h1>@Model.User.UserName</h1>
+    <p class="role">@(Model.Role ?? "Medlem")</p>
+    <dl>
+        <dt>Medlem sedan</dt>
+        <dd>@Model.User.Joined.ToString("d MMMM yyyy", new System.Globalization.CultureInfo("sv-SE"))</dd>
+        <dt>Inlägg</dt>
+        <dd>@Model.PostCount</dd>
+    </dl>
+</section>
+
+<table class="forum-table">
+    <thead>
+    <tr>
+        <th class="section" scope="col">Senaste trådar</th>
+        <th class="num" scope="col">Svar</th>
+        <th class="latest-col" scope="col">Senaste aktivitet</th>
+    </tr>
+    </thead>
+    <tbody>
+    @if (Model.LatestSubjects.Count == 0)
+    {
+        <tr><td colspan="3">Har inte startat några trådar än.</td></tr>
+    }
+    @foreach (var subject in Model.LatestSubjects)
+    {
+        <tr>
+            <td><a class="title" asp-controller="Subject" asp-action="Index" asp-route-id="@subject.Id">@subject.Title</a></td>
+            <td class="num">@subject.ReplyCount</td>
+            <td class="latest">@TimeFormat.Show(subject.LastActivity)</td>
+        </tr>
+    }
+    </tbody>
+</table>

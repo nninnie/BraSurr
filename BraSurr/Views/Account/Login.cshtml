@@ -1,0 +1,25 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Logga in";
+}
+
+<div class="form-box">
+    <h1>Logga in</h1>
+
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="ModelOnly" class="error-box"></div>
+        <input asp-for="ReturnUrl" type="hidden" />
+
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" autocomplete="username" />
+        <span asp-validation-for="UserName" class="field-error"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+
+        <button type="submit" class="btn btn-primary">Logga in</button>
+    </form>
+
+    <p>Inget konto än? <a asp-action="Register">Bli medlem</a></p>
+</div>

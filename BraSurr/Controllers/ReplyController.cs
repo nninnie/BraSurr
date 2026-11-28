@@ -2,49 +2,53 @@ using BraSurr.Data;
 using BraSurr.Models;
 using BraSurr.Utils;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace BraSurr.Controllers;
 
-public class ReplyController(AppDbContext _context) : Controller
+public class ReplyController(AppDbContext _context, UserManager<AppUser> userManager) : Controller
 {
     [HttpPost]
-    public async Task<IActionResult> Create(Reply reply)
+    [Authorize]
+    public async Task<IActionResult> Create(int subjectId, string bodyText)
     {
-        if (string.IsNullOrWhiteSpace(reply.BodyText))
+        var subject = await _context.Subjects.FindAsync(subjectId);
+        if (subject == null)
         {
-            TempData["Error"] = "Svaret kan inte vara tomt.";
-            return RedirectToAction("Index", "Subject", new { id = reply.SubjectId });
+            return NotFound();
         }
 
-        if (ProfanityFilter.ContainsProfanity(reply.BodyText))
+        var error = await ValidateAsync(subjectId, bodyText);
+        if (error != null)
         {
-            TempData["Error"] = "Dåligt ord, bli bättre som person.";
-            return RedirectToAction("Index", "Subject", new { id = reply.SubjectId });
+            TempData["Error"] = error;
+            // Texten sparas, så att den finns kvar i svarsrutan.
+            TempData["Draft"] = bodyText;
+            return RedirectToAction("Index", "Subject", new { id = subjectId, page = int.MaxValue }, "svara");
         }
 
-        reply.Date = DateTime.Now;
-        var tenMin = reply.Date.AddMinutes(-10);
-
-        // Samma text i samma tråd inom tio minuter räknas som spam.
-        var isDupe = await _context.Replies.AnyAsync(r =>
-            r.SubjectId == reply.SubjectId && r.BodyText == reply.BodyText && r.Date > tenMin);
-
-        if (isDupe)
+        var reply = new Reply
         {
-            TempData["Error"] = "Inget spam tack";
-            return RedirectToAction("Index", "Subject", new { id = reply.SubjectId });
-        }
-
-        _context.Add(reply);
+            SubjectId = subjectId,
+            BodyText = bodyText.Trim(),
+            AuthorId = userManager.GetUserId(User),
+            Date = DateTime.Now
+        };
+        _context.Replies.Add(reply);
+        subject.LastActivity = reply.Date;
         await _context.SaveChangesAsync();
 
-        return RedirectToAction("Index", "Subject", new { id = reply.SubjectId });
+        // Skickar användaren till sidan och inlägget där svaret hamnade.
+        var postNumber = await _context.Replies.CountAsync(r => r.SubjectId == subjectId) + 1;
+        var page = Paging.TotalPages(postNumber, Paging.PostsPerPage);
+
+        return RedirectToAction("Index", "Subject", new { id = subjectId, page }, $"post-{postNumber}");
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var reply = await _context.Replies.FindAsync(id);
@@ -57,5 +61,27 @@ public class ReplyController(AppDbContext _context) : Controller
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index", "Subject", new { id = reply.SubjectId });
+    }
+
+    // Returnerar ett felmeddelande, eller null om svaret är okej.
+    private async Task<string?> ValidateAsync(int subjectId, string bodyText)
+    {
+        if (string.IsNullOrWhiteSpace(bodyText))
+        {
+            return "Svaret kan inte vara tomt.";
+        }
+
+        if (ProfanityFilter.ContainsProfanity(bodyText))
+        {
+            return "Dåligt ord, bli bättre som person.";
+        }
+
+        // Samma text från samma person i samma tråd inom tio minuter räknas som spam.
+        var authorId = userManager.GetUserId(User);
+        var tenMinutesAgo = DateTime.Now.AddMinutes(-10);
+        var isDupe = await _context.Replies.AnyAsync(r =>
+            r.AuthorId == authorId && r.SubjectId == subjectId && r.BodyText == bodyText.Trim() && r.Date > tenMinutesAgo);
+
+        return isDupe ? "Inget spam tack" : null;
     }
 }
