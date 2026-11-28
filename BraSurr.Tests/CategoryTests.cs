@@ -1,6 +1,5 @@
-﻿using BraSurr.Controllers;
+using BraSurr.Controllers;
 using BraSurr.Data;
-using BraSurr.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace BraSurr;
@@ -8,39 +7,33 @@ namespace BraSurr;
 [TestClass]
 public sealed class CategoryTests
 {
-
-    private AppDbContext context;
-    private CategoryController _controller;
+    private AppDbContext _context = null!;
+    private CategoryController _controller = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var options = new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
-        
-        context = new AppDbContext(options);
-        _controller = new CategoryController(context);
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        _context = new AppDbContext(options);
+        _controller = new CategoryController(_context);
     }
 
     [TestCleanup]
     public void Cleanup()
     {
-        context.Dispose();
+        _context.Dispose();
     }
-    
+
     [TestMethod]
-    public async Task CategoryCreateAndSave()
+    public async Task Create_SavesCategoryWithSection()
     {
-        //Arrange
-        var category = new Category { Title = "Gardening"};
-        
-        //Act
-        await _controller.Create(category);
-        var listCategories = await context.Categories.ToListAsync();
-        
-        //Assert
-        Assert.AreEqual("Gardening", listCategories[0].Title);
-        Assert.AreEqual(1, listCategories.Count);
+        await _controller.Create("Trädgård", "Hem och fritid", "Allt som växer");
+
+        var category = await _context.Categories.SingleAsync();
+        Assert.AreEqual("Trädgård", category.Title);
+        Assert.AreEqual("Hem och fritid", category.Section);
     }
-    
-   
 }

@@ -1,14 +1,10 @@
-﻿namespace BraSurr.Utils
+namespace BraSurr.Utils;
+
+// Sätten som trådlistan i en kategori kan sorteras på.
+public enum Sorted
 {
-    public enum Sorted
-    {
-        AlphabeticalASC,
-        AlphabeticalDES,
-        CreatedDateASC,
-        CreatedDateDES,
-        NumberOfRepliesASC,
-        NumberOfRepliesDES,
-        ActivityASC,
-        ActivityDES
-    }
+    LatestActivity,
+    Newest,
+    MostReplies,
+    Alphabetical
 }

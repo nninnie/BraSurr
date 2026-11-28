@@ -15,6 +15,9 @@ public class Subject
 
     public DateTime Date { get; set; } = DateTime.Now;
 
+    // Uppdateras vid varje nytt svar, så att trådlistan kan sorteras på senaste aktivitet.
+    public DateTime LastActivity { get; set; } = DateTime.Now;
+
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
 

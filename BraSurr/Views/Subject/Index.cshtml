@@ -1,61 +1,94 @@
-﻿@model Subject
+﻿@model ThreadPageViewModel
 @{
-    ViewData["Title"] = Model.Title;
+    ViewData["Title"] = Model.Subject.Title;
+    var replyText = Model.QuoteText != "" ? Model.QuoteText : TempData["Draft"] as string;
 }
 
-<div class="container">
-    
-    <h1 class="display-4">@Model.Title</h1>
-
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Error"]</div>
-    }
-    
-    <table class="table table-bordered">
-        <tbody>
-        <tr>
-            <td><strong>@(Model.Author?.UserName ?? "Borttagen användare")</strong><br />@Model.BodyText</td>
-        </tr>
-        </tbody>
-    </table>
-
-    <h3>Svar</h3>
-
-    <table class="table table-bordered">
-        <tbody>
-        @foreach (var reply in Model.Replies.OrderBy(r => r.Date))
-        {
-            <tr>
-                <td><strong>@(reply.Author?.UserName ?? "Borttagen användare")</strong><br />@reply.BodyText</td>
-                <td class="reply-date">@reply.Date.ToString("g")</td>
-                    <td>
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <form asp-controller="Reply" asp-action="Delete" asp-route-id="@reply.Id" method="post">
-                                <button type="submit" class="btn btn-link p-0">Radera</button>
-                            </form>
-                        }
-                        </td>
-            </tr>
-        }
-        </tbody>
-    </table>
-
-    @if (User.Identity?.IsAuthenticated != true)
-    {
-        <p><a asp-controller="Account" asp-action="Login">Logga in</a> för att svara.</p>
-    }
-    else
-    {
-    <form asp-controller="Reply" asp-action="Create" method="post">
-        <input type="hidden" name="SubjectId" value="@Model.Id" />
-        <div>
-            <label class="form-label">Svar</label>
-            <textarea class="form-control" name="BodyText" rows="3"></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary">Skicka svar</button>
-    </form>
-    }
-
+<div class="crumb">
+    <a asp-controller="Category" asp-action="Index">Forum</a> ›
+    @Model.Subject.Category.Section ›
+    <a asp-controller="Category" asp-action="CategorySubjects" asp-route-id="@Model.Subject.CategoryId">@Model.Subject.Category.Title</a>
 </div>
+
+<h1>@Model.Subject.Title</h1>
+<p class="sub">@(Model.TotalPosts - 1) svar · startad av @(Model.Subject.Author?.UserName ?? "borttagen användare")</p>
+
+@if (TempData["Error"] != null)
+{
+    <div class="error-box">@TempData["Error"]</div>
+}
+
+<partial name="_Pager" model="Model.Pager" />
+
+@foreach (var post in Model.Posts)
+{
+    <article class="post" id="post-@post.Number">
+        <header class="post-head">
+            <span>@TimeFormat.Show(post.Date)</span>
+            <a href="#post-@post.Number">#@post.Number</a>
+        </header>
+
+        <div class="post-body">
+            <aside class="who">
+                @if (post.AuthorName != null)
+                {
+                    <a class="name" asp-controller="Member" asp-action="Index" asp-route-id="@post.AuthorName">@post.AuthorName</a>
+                    <span class="role">@(post.AuthorRole ?? "Medlem")</span>
+                    <span>Reg: @post.AuthorJoined?.ToString("yyyy")</span>
+                    <span>Inlägg: @post.AuthorPostCount</span>
+                }
+                else
+                {
+                    <span class="name">Borttagen användare</span>
+                }
+            </aside>
+            <div class="text">@PostFormatter.ToHtml(post.BodyText)</div>
+        </div>
+
+        <footer class="post-actions">
+            @if (User.IsInRole(Roles.Admin))
+            {
+                if (post.ReplyId != null)
+                {
+                    <form asp-controller="Reply" asp-action="Delete" asp-route-id="@post.ReplyId" method="post"
+                          onsubmit="return confirm('Radera inlägget?')">
+                        <button type="submit" class="btn small danger">Radera</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-controller="Subject" asp-action="Delete" asp-route-id="@Model.Subject.Id" method="post"
+                          onsubmit="return confirm('Radera hela tråden?')">
+                        <button type="submit" class="btn small danger">Radera tråd</button>
+                    </form>
+                }
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn small" asp-action="Index" asp-route-id="@Model.Subject.Id" asp-route-page="@Model.Pager.Page"
+                   asp-route-quote="@post.Number" asp-fragment="svara">Citera</a>
+                <a class="btn small" href="#svara">Svara</a>
+            }
+        </footer>
+    </article>
+}
+
+<partial name="_Pager" model="Model.Pager" />
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <section class="panel" id="svara">
+        <h2>Svara</h2>
+        <form asp-controller="Reply" asp-action="Create" method="post" class="stack-form">
+            <input type="hidden" name="subjectId" value="@Model.Subject.Id" />
+            <label for="bodyText" class="visually-hidden">Ditt svar</label>
+            <textarea id="bodyText" name="bodyText" rows="6" placeholder="Skriv här…" required>@replyText</textarea>
+            <p class="hint">Citat skrivs som [citat=namn]text[/citat].</p>
+            <button type="submit" class="btn btn-primary">Skicka svar</button>
+        </form>
+    </section>
+}
+else
+{
+    <p class="hint" id="svara"><a asp-controller="Account" asp-action="Login">Logga in</a> eller <a asp-controller="Account" asp-action="Register">bli medlem</a> för att svara.</p>
+}

@@ -9,73 +9,123 @@ namespace BraSurr.Controllers;
 
 public class CategoryController(AppDbContext _context) : Controller
 {
-    [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
-    public async Task<IActionResult> Create(Category category)
+    // Startsidan: alla kategorier grupperade i sektioner, med antal och senaste inlägg.
+    public async Task<IActionResult> Index()
     {
-        if (ProfanityFilter.ContainsProfanity(category.Title))
-        {
-            TempData["Error"] = "Dåligt ord, bli bättre som person.";
-            
-            return RedirectToAction("Index");
-        }
-        
-        _context.Add(category);
-        await _context.SaveChangesAsync();
+        var rows = await _context.Categories
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Title)
+            .Select(c => new CategoryRow
+            {
+                Id = c.Id,
+                Title = c.Title,
+                Description = c.Description,
+                Section = c.Section,
+                SubjectCount = c.Subjects.Count,
+                PostCount = c.Subjects.Count + c.Subjects.Sum(s => s.Replies.Count),
+                Latest = c.Subjects
+                    .OrderByDescending(s => s.LastActivity)
+                    .Select(s => new LatestPost
+                    {
+                        SubjectId = s.Id,
+                        SubjectTitle = s.Title,
+                        Date = s.LastActivity,
+                        // Den som skrev senast: det senaste svaret, eller trådstartaren om tråden saknar svar.
+                        AuthorName = s.Replies
+                            .OrderByDescending(r => r.Date)
+                            .Select(r => r.Author!.UserName)
+                            .FirstOrDefault() ?? s.Author!.UserName
+                    })
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
 
-        return RedirectToAction("Index");
+        return View(rows);
     }
 
-    public async Task<IActionResult> Index(Sorted sorted, string searchInput)
+    // En kategori: trådlistan med sortering och sidor.
+    public async Task<IActionResult> CategorySubjects(int id, Sorted sorted = Sorted.LatestActivity, int page = 1)
     {
-        var categories = await _context.Categories
-            .Include(c => c.Subjects).ThenInclude(s => s.Replies).ToListAsync();
-
-        if (!string.IsNullOrEmpty(searchInput))
-        {
-            categories = categories.Where(c => c.Title.Contains(searchInput, StringComparison.OrdinalIgnoreCase)).ToList();
-        }
-
-        categories = sorted switch
-        {
-            Sorted.AlphabeticalASC => categories.OrderBy(c => c.Title).ToList(),
-            Sorted.AlphabeticalDES => categories.OrderByDescending(c => c.Title).ToList(),
-            Sorted.CreatedDateASC => categories.OrderBy(c => c.Date).ToList(),
-            Sorted.CreatedDateDES => categories.OrderByDescending(c => c.Date).ToList(),
-            Sorted.NumberOfRepliesASC => categories.OrderBy(c => c.Subjects.Sum(s => s.Replies.Count())).ToList(),
-            Sorted.NumberOfRepliesDES => categories.OrderByDescending(c => c.Subjects.Sum(s => s.Replies.Count())).ToList(),
-            Sorted.ActivityASC => categories.OrderBy(c => c.Subjects.SelectMany(s => s.Replies).OrderBy(r => r.Date).Select(r => r.Date).FirstOrDefault()).ToList(),
-            Sorted.ActivityDES => categories.OrderByDescending(c => c.Subjects.SelectMany(s => s.Replies).OrderByDescending(r => r.Date).Select(r => r.Date).FirstOrDefault()).ToList(),
-            _ => categories
-        };
-
-        ViewData["SelectedSort"] = sorted.ToString();
-        ViewData["SearchInput"] = searchInput;
-        return View(categories);
-    }
-    
-    public async Task<IActionResult> CategorySubjects(int id)
-    {
-        var category = await _context.Categories
-            .Include(c => c.Subjects)
-            .FirstOrDefaultAsync(c => c.Id == id);
-
+        var category = await _context.Categories.FindAsync(id);
         if (category == null)
         {
             return NotFound();
         }
 
-        return View(category);
+        var query = _context.Subjects.Where(s => s.CategoryId == id);
+
+        query = sorted switch
+        {
+            Sorted.Newest => query.OrderByDescending(s => s.Date),
+            Sorted.MostReplies => query.OrderByDescending(s => s.Replies.Count),
+            Sorted.Alphabetical => query.OrderBy(s => s.Title),
+            _ => query.OrderByDescending(s => s.LastActivity)
+        };
+
+        var totalPages = Paging.TotalPages(await query.CountAsync(), Paging.SubjectsPerPage);
+        page = Paging.Clamp(page, totalPages);
+
+        var subjects = await query
+            .Skip((page - 1) * Paging.SubjectsPerPage)
+            .Take(Paging.SubjectsPerPage)
+            .Select(s => new SubjectRow
+            {
+                Id = s.Id,
+                Title = s.Title,
+                AuthorName = s.Author!.UserName,
+                ReplyCount = s.Replies.Count,
+                LastActivity = s.LastActivity,
+                LastPosterName = s.Replies
+                    .OrderByDescending(r => r.Date)
+                    .Select(r => r.Author!.UserName)
+                    .FirstOrDefault() ?? s.Author!.UserName
+            })
+            .ToListAsync();
+
+        var model = new CategoryPageViewModel
+        {
+            Category = category,
+            Subjects = subjects,
+            Sorted = sorted,
+            Pager = new PagerModel
+            {
+                Page = page,
+                TotalPages = totalPages,
+                Controller = "Category",
+                Action = "CategorySubjects",
+                RouteValues = new() { ["id"] = id.ToString(), ["sorted"] = sorted.ToString() }
+            }
+        };
+
+        return View(model);
     }
 
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
-    public async Task<IActionResult> Update(Category category)
+    public async Task<IActionResult> Create(string title, string section, string? description)
     {
-        _context.Update(category);
+        if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(section))
+        {
+            TempData["Error"] = "Kategorin behöver ett namn och en sektion.";
+            return RedirectToAction("Index");
+        }
+
+        if (ProfanityFilter.ContainsProfanity(title))
+        {
+            TempData["Error"] = "Dåligt ord, bli bättre som person.";
+            return RedirectToAction("Index");
+        }
+
+        var sortOrder = await _context.Categories.CountAsync() + 1;
+        _context.Categories.Add(new Category
+        {
+            Title = title.Trim(),
+            Section = section.Trim(),
+            Description = description?.Trim() ?? "",
+            SortOrder = sortOrder
+        });
         await _context.SaveChangesAsync();
 
-        return RedirectToAction("Index", new { id = category.Id });
+        return RedirectToAction("Index");
     }
 
     [HttpPost]
@@ -83,15 +133,15 @@ public class CategoryController(AppDbContext _context) : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var category = await _context.Categories.FindAsync(id);
-
         if (category == null)
         {
             return NotFound();
         }
+
+        // Trådarna och svaren i kategorin tas bort samtidigt (cascade delete i databasen).
         _context.Categories.Remove(category);
         await _context.SaveChangesAsync();
 
         return RedirectToAction("Index");
     }
-
 }

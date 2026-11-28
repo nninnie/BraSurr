@@ -43,12 +43,62 @@ public static class SeedDataProvider
 
         var now = DateTime.Now;
 
-        var gardening = new Category { Title = "Trädgård" };
-        var food = new Category { Title = "Mat och dryck" };
-        var cars = new Category { Title = "Fordon" };
-        var movies = new Category { Title = "Film och serier" };
-        var nature = new Category { Title = "Fiske och natur" };
-        context.Categories.AddRange(gardening, food, cars, movies, nature);
+        var chat = NewCategory("Allmänt surr", "Prata om allt och inget", "Surr", 1);
+        var meta = NewCategory("Om Bra Surr", "Frågor, idéer och buggar om forumet", "Surr", 2);
+        var gardening = NewCategory("Trädgård", "Odling, gräsmattor och allt som växer", "Hem och fritid", 3);
+        var food = NewCategory("Mat och dryck", "Recept, restauranger och kryddor", "Hem och fritid", 4);
+        var nature = NewCategory("Fiske och natur", "Friluftsliv, fiske och djur", "Hem och fritid", 5);
+        var cars = NewCategory("Fordon", "Bilar, mc och motorsnack", "Teknik och kultur", 6);
+        var movies = NewCategory("Film och serier", "Recensioner och tips", "Teknik och kultur", 7);
+        var code = NewCategory("Programmering", "C#, .NET, webb och allt däremellan", "Teknik och kultur", 8);
+        context.Categories.AddRange(chat, meta, gardening, food, nature, cars, movies, code);
+
+        // En lång tråd, så att sidbläddringen syns.
+        var music = new Subject
+        {
+            Title = "Vad lyssnar ni på just nu?", Category = chat, Author = cinefil, Date = now.AddDays(-2),
+            BodyText = "Skriv vad som går i lurarna just nu. Jag börjar: filmmusik från Hans Zimmer."
+        };
+        string[] musicReplies =
+        [
+            "Lugn jazz medan jag kodar.", "Svensk hiphop, alltid.", "En podd om trädgårdsdesign, räknas det?",
+            "Absolut räknas det!", "Gammal synthpop från 80-talet.", "Lo-fi beats när jag pluggar.",
+            "Melodifestivalen, på repeat, skäms inte.", "Ljudet av min V70 som startar.", "Klassiskt. Mest Bach.",
+            "Metal på gymmet, jazz hemma.", "Samma låt i tre timmar. Det är fokus.", "Ljudbok om rymden.",
+            "Visor av Cornelis.", "Regnljud från en app.", "Film-soundtracks, precis som trådstartaren.",
+            "Inget alls, jag gillar tystnad.", "Någon som har tips på bra podd om C#?"
+        ];
+        var musicAuthors = new[] { lisa, gronaFingrar, kockjohan, v70fan, cinefil };
+        for (var i = 0; i < musicReplies.Length; i++)
+        {
+            context.Replies.Add(new Reply
+            {
+                Subject = music, Author = musicAuthors[i % musicAuthors.Length],
+                Date = now.AddDays(-2).AddHours(i * 2 + 1), BodyText = musicReplies[i]
+            });
+        }
+        context.Replies.Add(new Reply
+        {
+            Subject = music, Author = v70fan, Date = now.AddMinutes(-30),
+            BodyText = "[citat=kockjohan]Ljudet av min V70 som startar.[/citat]\nDet var jag som skrev det, men jag håller med mig själv."
+        });
+
+        var welcome = new Subject
+        {
+            Title = "Välkommen till Bra Surr!", Category = meta, Author = gronaFingrar, Date = now.AddDays(-10),
+            BodyText = "Här kan du ställa frågor om forumet. Var schyssta mot varandra, så blir det bra surr."
+        };
+        var csharp = new Subject
+        {
+            Title = "Bästa sättet att lära sig C#?", Category = code, Author = kockjohan, Date = now.AddDays(-1),
+            BodyText = "Jag vill lära mig C# och .NET. Ska jag börja med konsolappar eller direkt med webben?"
+        };
+        context.Subjects.AddRange(music, welcome, csharp);
+        context.Replies.Add(new Reply
+        {
+            Subject = csharp, Author = lisa, Date = now.AddHours(-20),
+            BodyText = "Börja med konsolappar och objektorientering. Sedan ASP.NET Core MVC, så förstår du vad som händer."
+        });
 
         var hortensior = new Subject
         {
@@ -110,6 +160,18 @@ public static class SeedDataProvider
             });
 
         await context.SaveChangesAsync();
+
+        // Senaste aktivitet = tiden för det senaste svaret, eller när tråden startades.
+        foreach (var subject in await context.Subjects.Include(s => s.Replies).ToListAsync())
+        {
+            subject.LastActivity = subject.Replies.Count > 0 ? subject.Replies.Max(r => r.Date) : subject.Date;
+        }
+        await context.SaveChangesAsync();
+    }
+
+    private static Category NewCategory(string title, string description, string section, int sortOrder)
+    {
+        return new Category { Title = title, Description = description, Section = section, SortOrder = sortOrder };
     }
 
     // Admin skapas bara om användarnamn och lösenord finns i inställningarna (user secrets).
