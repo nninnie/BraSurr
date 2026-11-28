@@ -15,7 +15,7 @@
     <table class="table table-bordered">
         <tbody>
         <tr>
-            <td>@Model.BodyText</td>
+            <td><strong>@(Model.Author?.UserName ?? "Borttagen användare")</strong><br />@Model.BodyText</td>
         </tr>
         </tbody>
     </table>
@@ -27,7 +27,7 @@
         @foreach (var reply in Model.Replies.OrderBy(r => r.Date))
         {
             <tr>
-                <td>@reply.BodyText</td>
+                <td><strong>@(reply.Author?.UserName ?? "Borttagen användare")</strong><br />@reply.BodyText</td>
                 <td class="reply-date">@reply.Date.ToString("g")</td>
                     <td>
                         @if (User.IsInRole("Admin"))
@@ -42,6 +42,12 @@
         </tbody>
     </table>
 
+    @if (User.Identity?.IsAuthenticated != true)
+    {
+        <p><a asp-controller="Account" asp-action="Login">Logga in</a> för att svara.</p>
+    }
+    else
+    {
     <form asp-controller="Reply" asp-action="Create" method="post">
         <input type="hidden" name="SubjectId" value="@Model.Id" />
         <div>
@@ -50,5 +56,6 @@
         </div>
         <button type="submit" class="btn btn-primary">Skicka svar</button>
     </form>
+    }
 
 </div>

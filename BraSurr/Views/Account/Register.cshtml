@@ -1,0 +1,28 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Bli medlem";
+}
+
+<div class="form-box">
+    <h1>Bli medlem</h1>
+
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="error-box"></div>
+
+        <label asp-for="UserName"></label>
+        <input asp-for="UserName" autocomplete="username" />
+        <span asp-validation-for="UserName" class="field-error"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="new-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+
+        <label asp-for="ConfirmPassword"></label>
+        <input asp-for="ConfirmPassword" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+
+        <button type="submit" class="btn btn-primary">Skapa konto</button>
+    </form>
+
+    <p>Har du redan ett konto? <a asp-action="Login">Logga in</a></p>
+</div>

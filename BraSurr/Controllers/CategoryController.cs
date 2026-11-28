@@ -10,7 +10,7 @@ namespace BraSurr.Controllers;
 public class CategoryController(AppDbContext _context) : Controller
 {
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Create(Category category)
     {
         if (ProfanityFilter.ContainsProfanity(category.Title))
@@ -69,7 +69,7 @@ public class CategoryController(AppDbContext _context) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Update(Category category)
     {
         _context.Update(category);
@@ -79,7 +79,7 @@ public class CategoryController(AppDbContext _context) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var category = await _context.Categories.FindAsync(id);

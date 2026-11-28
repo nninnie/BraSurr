@@ -2,14 +2,16 @@ using BraSurr.Data;
 using BraSurr.Models;
 using BraSurr.Utils;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace BraSurr.Controllers;
 
-public class SubjectController(AppDbContext _context) : Controller
+public class SubjectController(AppDbContext _context, UserManager<AppUser> userManager) : Controller
 {
     [HttpPost]
+    [Authorize]
     public async Task<IActionResult> Create(Subject subject)
     {
         if (string.IsNullOrWhiteSpace(subject.Title) || string.IsNullOrWhiteSpace(subject.BodyText))
@@ -25,10 +27,11 @@ public class SubjectController(AppDbContext _context) : Controller
         }
 
         subject.Date = DateTime.Now;
+        subject.AuthorId = userManager.GetUserId(User);
         var tenMin = subject.Date.AddMinutes(-10);
 
         var isDupe = await _context.Subjects.AnyAsync(s =>
-            s.Title == subject.Title && s.BodyText == subject.BodyText && s.Date > tenMin);
+            s.AuthorId == subject.AuthorId && s.Title == subject.Title && s.BodyText == subject.BodyText && s.Date > tenMin);
 
         if (isDupe)
         {
@@ -46,7 +49,8 @@ public class SubjectController(AppDbContext _context) : Controller
     {
         var subject = await _context.Subjects
             .Include(s => s.Category)
-            .Include(s => s.Replies)
+            .Include(s => s.Author)
+            .Include(s => s.Replies).ThenInclude(r => r.Author)
             .FirstOrDefaultAsync(s => s.Id == id);
 
         if (subject == null)
@@ -58,7 +62,7 @@ public class SubjectController(AppDbContext _context) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<IActionResult> Delete(int id)
     {
         var subject = await _context.Subjects.FindAsync(id);
