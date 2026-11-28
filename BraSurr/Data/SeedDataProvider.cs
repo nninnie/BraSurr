@@ -1,6 +1,7 @@
 using BraSurr.Models;
 using BraSurr.Utils;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace BraSurr.Data;
@@ -15,6 +16,15 @@ public static class SeedDataProvider
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var configuration = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+
+        // SQLite skapar inte mappar själv. På Azure ligger databasen i en egen mapp
+        // (till exempel D:\home\data), så mappen skapas här om den saknas.
+        var dataSource = new SqliteConnectionStringBuilder(context.Database.GetConnectionString()).DataSource;
+        var folder = Path.GetDirectoryName(Path.GetFullPath(dataSource));
+        if (!string.IsNullOrEmpty(folder))
+        {
+            Directory.CreateDirectory(folder);
+        }
 
         // Skapar databasfilen och tabellerna om de inte finns än.
         await context.Database.MigrateAsync();
