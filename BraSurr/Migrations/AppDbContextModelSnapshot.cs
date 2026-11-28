@@ -144,6 +144,43 @@ namespace BraSurr.Migrations
                     b.ToTable("Replies");
                 });
 
+            modelBuilder.Entity("BraSurr.Models.Report", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsHandled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ReplyId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReporterId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReplyId");
+
+                    b.HasIndex("ReporterId");
+
+                    b.HasIndex("SubjectId");
+
+                    b.ToTable("Reports");
+                });
+
             modelBuilder.Entity("BraSurr.Models.Subject", b =>
                 {
                     b.Property<int>("Id")
@@ -162,6 +199,12 @@ namespace BraSurr.Migrations
 
                     b.Property<DateTime>("Date")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPinned")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("LastActivity")
                         .HasColumnType("TEXT");
@@ -322,6 +365,31 @@ namespace BraSurr.Migrations
                         .IsRequired();
 
                     b.Navigation("Author");
+
+                    b.Navigation("Subject");
+                });
+
+            modelBuilder.Entity("BraSurr.Models.Report", b =>
+                {
+                    b.HasOne("BraSurr.Models.Reply", "Reply")
+                        .WithMany()
+                        .HasForeignKey("ReplyId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("BraSurr.Models.AppUser", "Reporter")
+                        .WithMany()
+                        .HasForeignKey("ReporterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("BraSurr.Models.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Reply");
+
+                    b.Navigation("Reporter");
 
                     b.Navigation("Subject");
                 });

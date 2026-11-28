@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = Model.Subject.Title;
     var replyText = Model.QuoteText != "" ? Model.QuoteText : TempData["Draft"] as string;
+    var isLoggedIn = User.Identity?.IsAuthenticated == true;
+    var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Moderator);
 }
 
 <div class="crumb">
@@ -10,12 +12,42 @@
     <a asp-controller="Category" asp-action="CategorySubjects" asp-route-id="@Model.Subject.CategoryId">@Model.Subject.Category.Title</a>
 </div>
 
-<h1>@Model.Subject.Title</h1>
+<h1>
+    @Model.Subject.Title
+    @if (Model.Subject.IsPinned)
+    {
+        <span class="badge">Fäst</span>
+    }
+    @if (Model.Subject.IsLocked)
+    {
+        <span class="badge locked">Låst</span>
+    }
+</h1>
 <p class="sub">@(Model.TotalPosts - 1) svar · startad av @(Model.Subject.Author?.UserName ?? "borttagen användare")</p>
+
+@if (isStaff)
+{
+    <div class="mod-bar">
+        <span>Moderering:</span>
+        <form asp-action="TogglePin" asp-route-id="@Model.Subject.Id" method="post">
+            <button type="submit" class="btn small">@(Model.Subject.IsPinned ? "Ta bort fästning" : "Fäst tråden")</button>
+        </form>
+        <form asp-action="ToggleLock" asp-route-id="@Model.Subject.Id" method="post">
+            <button type="submit" class="btn small">@(Model.Subject.IsLocked ? "Lås upp" : "Lås tråden")</button>
+        </form>
+        <form asp-action="Delete" asp-route-id="@Model.Subject.Id" method="post" onsubmit="return confirm('Radera hela tråden?')">
+            <button type="submit" class="btn small danger">Radera tråden</button>
+        </form>
+    </div>
+}
 
 @if (TempData["Error"] != null)
 {
     <div class="error-box">@TempData["Error"]</div>
+}
+@if (TempData["Message"] != null)
+{
+    <div class="message-box">@TempData["Message"]</div>
 }
 
 <partial name="_Pager" model="Model.Pager" />
@@ -45,37 +77,48 @@
             <div class="text">@PostFormatter.ToHtml(post.BodyText)</div>
         </div>
 
-        <footer class="post-actions">
-            @if (User.IsInRole(Roles.Admin))
-            {
-                if (post.ReplyId != null)
+        @if (isLoggedIn)
+        {
+            <footer class="post-actions">
+                @if (isStaff && post.ReplyId != null)
                 {
                     <form asp-controller="Reply" asp-action="Delete" asp-route-id="@post.ReplyId" method="post"
                           onsubmit="return confirm('Radera inlägget?')">
                         <button type="submit" class="btn small danger">Radera</button>
                     </form>
                 }
-                else
-                {
-                    <form asp-controller="Subject" asp-action="Delete" asp-route-id="@Model.Subject.Id" method="post"
-                          onsubmit="return confirm('Radera hela tråden?')">
-                        <button type="submit" class="btn small danger">Radera tråd</button>
+
+                @* <details> öppnar anmälningsrutan utan JavaScript. *@
+                <details class="report">
+                    <summary class="btn small">Anmäl</summary>
+                    <form asp-controller="Moderation" asp-action="Report" method="post">
+                        <input type="hidden" name="subjectId" value="@Model.Subject.Id" />
+                        <input type="hidden" name="replyId" value="@post.ReplyId" />
+                        <input type="hidden" name="postNumber" value="@post.Number" />
+                        <label for="reason-@post.Number" class="visually-hidden">Varför anmäler du inlägget?</label>
+                        <input id="reason-@post.Number" name="reason" maxlength="200" placeholder="Varför?" required />
+                        <button type="submit" class="btn small">Skicka</button>
                     </form>
+                </details>
+
+                @if (!Model.Subject.IsLocked)
+                {
+                    <a class="btn small" asp-action="Index" asp-route-id="@Model.Subject.Id" asp-route-page="@Model.Pager.Page"
+                       asp-route-quote="@post.Number" asp-fragment="svara">Citera</a>
+                    <a class="btn small" href="#svara">Svara</a>
                 }
-            }
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-                <a class="btn small" asp-action="Index" asp-route-id="@Model.Subject.Id" asp-route-page="@Model.Pager.Page"
-                   asp-route-quote="@post.Number" asp-fragment="svara">Citera</a>
-                <a class="btn small" href="#svara">Svara</a>
-            }
-        </footer>
+            </footer>
+        }
     </article>
 }
 
 <partial name="_Pager" model="Model.Pager" />
 
-@if (User.Identity?.IsAuthenticated == true)
+@if (Model.Subject.IsLocked)
+{
+    <p class="hint" id="svara">Tråden är låst och går inte att svara i.</p>
+}
+else if (isLoggedIn)
 {
     <section class="panel" id="svara">
         <h2>Svara</h2>

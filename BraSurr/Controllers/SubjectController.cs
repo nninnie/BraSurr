@@ -142,7 +142,7 @@ public class SubjectController(AppDbContext _context, UserManager<AppUser> userM
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Staff)]
     public async Task<IActionResult> Delete(int id)
     {
         var subject = await _context.Subjects.FindAsync(id);
@@ -155,6 +155,40 @@ public class SubjectController(AppDbContext _context, UserManager<AppUser> userM
         await _context.SaveChangesAsync();
 
         return RedirectToAction("CategorySubjects", "Category", new { id = subject.CategoryId });
+    }
+
+    // Fäst tråden överst i kategorin, eller ta bort fästningen.
+    [HttpPost]
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> TogglePin(int id)
+    {
+        var subject = await _context.Subjects.FindAsync(id);
+        if (subject == null)
+        {
+            return NotFound();
+        }
+
+        subject.IsPinned = !subject.IsPinned;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index", new { id });
+    }
+
+    // Lås tråden så att ingen kan svara, eller lås upp den igen.
+    [HttpPost]
+    [Authorize(Roles = Roles.Staff)]
+    public async Task<IActionResult> ToggleLock(int id)
+    {
+        var subject = await _context.Subjects.FindAsync(id);
+        if (subject == null)
+        {
+            return NotFound();
+        }
+
+        subject.IsLocked = !subject.IsLocked;
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index", new { id });
     }
 
     // Lägger till antal inlägg och roll för författarna på sidan.

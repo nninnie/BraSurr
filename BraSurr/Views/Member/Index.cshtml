@@ -39,3 +39,10 @@
     }
     </tbody>
 </table>
+
+@if (User.IsInRole(Roles.Admin) && Model.Role != "Admin")
+{
+    <form asp-action="ToggleModerator" asp-route-id="@Model.User.UserName" method="post" class="panel">
+        <button type="submit" class="btn">@(Model.Role == "Moderator" ? "Ta bort som moderator" : "Gör till moderator")</button>
+    </form>
+}

@@ -20,6 +20,12 @@ public class ReplyController(AppDbContext _context, UserManager<AppUser> userMan
             return NotFound();
         }
 
+        if (subject.IsLocked)
+        {
+            TempData["Error"] = "Tråden är låst.";
+            return RedirectToAction("Index", "Subject", new { id = subjectId });
+        }
+
         var error = await ValidateAsync(subjectId, bodyText);
         if (error != null)
         {
@@ -48,7 +54,7 @@ public class ReplyController(AppDbContext _context, UserManager<AppUser> userMan
     }
 
     [HttpPost]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = Roles.Staff)]
     public async Task<IActionResult> Delete(int id)
     {
         var reply = await _context.Replies.FindAsync(id);

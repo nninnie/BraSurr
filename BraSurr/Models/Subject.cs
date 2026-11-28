@@ -18,6 +18,10 @@ public class Subject
     // Uppdateras vid varje nytt svar, så att trådlistan kan sorteras på senaste aktivitet.
     public DateTime LastActivity { get; set; } = DateTime.Now;
 
+    // Moderering: en fäst tråd ligger alltid överst, och en låst tråd går inte att svara i.
+    public bool IsPinned { get; set; }
+    public bool IsLocked { get; set; }
+
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
 

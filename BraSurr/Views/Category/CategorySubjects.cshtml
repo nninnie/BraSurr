@@ -51,6 +51,14 @@
     {
         <tr>
             <td>
+                @if (subject.IsPinned)
+                {
+                    <span class="badge">Fäst</span>
+                }
+                @if (subject.IsLocked)
+                {
+                    <span class="badge locked">Låst</span>
+                }
                 <a class="title" asp-controller="Subject" asp-action="Index" asp-route-id="@subject.Id">@subject.Title</a>
                 <small>av @(subject.AuthorName ?? "borttagen användare")</small>
             </td>

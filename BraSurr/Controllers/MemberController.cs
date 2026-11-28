@@ -1,6 +1,7 @@
 using BraSurr.Data;
 using BraSurr.Models;
 using BraSurr.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -41,5 +42,28 @@ public class MemberController(AppDbContext _context, UserManager<AppUser> userMa
         };
 
         return View(model);
+    }
+
+    // Admin kan göra en medlem till moderator, eller ta bort rollen.
+    [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<IActionResult> ToggleModerator(string id)
+    {
+        var user = await userManager.FindByNameAsync(id);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        if (await userManager.IsInRoleAsync(user, Roles.Moderator))
+        {
+            await userManager.RemoveFromRoleAsync(user, Roles.Moderator);
+        }
+        else
+        {
+            await userManager.AddToRoleAsync(user, Roles.Moderator);
+        }
+
+        return RedirectToAction("Index", new { id });
     }
 }
