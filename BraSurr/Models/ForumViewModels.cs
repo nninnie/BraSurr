@@ -32,6 +32,8 @@ public class SubjectRow
     public int ReplyCount { get; set; }
     public DateTime LastActivity { get; set; }
     public string? LastPosterName { get; set; }
+    public bool IsPinned { get; set; }
+    public bool IsLocked { get; set; }
 }
 
 public class CategoryPageViewModel
@@ -103,4 +105,18 @@ public class SearchViewModel
     public List<SearchHit> Hits { get; set; } = new();
     public int TotalHits { get; set; }
     public PagerModel Pager { get; set; } = new();
+}
+
+// En rad på modereringssidan.
+public class ReportRow
+{
+    public int Id { get; set; }
+    public int SubjectId { get; set; }
+    public string SubjectTitle { get; set; } = "";
+    public int PostNumber { get; set; }
+    public string? PostAuthorName { get; set; }
+    public string PostText { get; set; } = "";
+    public string Reason { get; set; } = "";
+    public string? ReporterName { get; set; }
+    public DateTime Date { get; set; }
 }

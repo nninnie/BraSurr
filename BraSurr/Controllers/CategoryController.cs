@@ -51,14 +51,17 @@ public class CategoryController(AppDbContext _context) : Controller
             return NotFound();
         }
 
-        var query = _context.Subjects.Where(s => s.CategoryId == id);
+        // Fästa trådar ligger alltid överst, sedan sorteras resten.
+        var pinnedFirst = _context.Subjects
+            .Where(s => s.CategoryId == id)
+            .OrderByDescending(s => s.IsPinned);
 
-        query = sorted switch
+        var query = sorted switch
         {
-            Sorted.Newest => query.OrderByDescending(s => s.Date),
-            Sorted.MostReplies => query.OrderByDescending(s => s.Replies.Count),
-            Sorted.Alphabetical => query.OrderBy(s => s.Title),
-            _ => query.OrderByDescending(s => s.LastActivity)
+            Sorted.Newest => pinnedFirst.ThenByDescending(s => s.Date),
+            Sorted.MostReplies => pinnedFirst.ThenByDescending(s => s.Replies.Count),
+            Sorted.Alphabetical => pinnedFirst.ThenBy(s => s.Title),
+            _ => pinnedFirst.ThenByDescending(s => s.LastActivity)
         };
 
         var totalPages = Paging.TotalPages(await query.CountAsync(), Paging.SubjectsPerPage);
@@ -73,6 +76,8 @@ public class CategoryController(AppDbContext _context) : Controller
                 Title = s.Title,
                 AuthorName = s.Author!.UserName,
                 ReplyCount = s.Replies.Count,
+                IsPinned = s.IsPinned,
+                IsLocked = s.IsLocked,
                 LastActivity = s.LastActivity,
                 LastPosterName = s.Replies
                     .OrderByDescending(r => r.Date)

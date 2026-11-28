@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Category> Categories { get; set; }
     public DbSet<Subject> Subjects { get; set; }
     public DbSet<Reply> Replies { get; set; }
+    public DbSet<Report> Reports { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -22,6 +23,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 
         builder.Entity<Reply>()
             .HasOne(r => r.Author).WithMany(u => u.Replies)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // En anmälan försvinner när inlägget den gäller tas bort.
+        builder.Entity<Report>()
+            .HasOne(r => r.Reply).WithMany()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Entity<Report>()
+            .HasOne(r => r.Reporter).WithMany()
             .OnDelete(DeleteBehavior.SetNull);
     }
 }
