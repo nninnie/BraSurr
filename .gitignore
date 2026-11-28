@@ -1,0 +1,13 @@
+# Byggfiler
+bin/
+obj/
+
+# Visual Studio och Rider
+.vs/
+.idea/
+*.user
+
+# Lokal databas
+*.db
+*.db-shm
+*.db-wal

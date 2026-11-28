@@ -1,0 +1,120 @@
+:root{
+  --bs-body-bg: #273327;
+  --bs-body-color: #ffffff;
+  --snooker: #51ba53;
+  --snooker-dark: #143315;
+  --snooker-brown: #BA8052;
+}
+
+.navbar-light {
+  background-color: #161A16 !important;
+}
+
+.navbar-brand {
+  color: #ffffff;
+}
+
+.navbar-brand:hover {
+  color: #51ba53;
+}
+
+.nav-link {
+  color: #ffffff !important;
+}
+
+.nav-link:hover {
+  color: #51ba53 !important;
+}
+
+.navbar-toggler {
+  color: #ffffff !important;
+}
+
+.navbar-toggler-icon{
+  color: #ffffff !important;
+}
+
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.card {
+  border: 15px solid var(--snooker-brown);
+  background-color: var(--snooker);
+  color: var(--snooker-dark);
+}
+
+.card-text a{
+  color: var(--snooker-dark);
+  style: 0
+}
+
+
+.card-text:hover a{
+  color: var(--bs-body-color);
+  style: 0
+}
+
+.container{
+  color: #ffffff;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* Subject */
+.reply-date {
+  font-size: 0.85rem;
+  color: #6c757d;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.form-control { /* Är en bootstrap, men med rundade kanter, det vill vi ta bort */
+  border-radius: 0;
+  margin-bottom: 15px;
+  margin-top: 15px;
+}
+
+.form-control::placeholder {
+  color: #ffffff;
+}
+
+.form-select {
+  margin-bottom: 15px;
+  border-radius: 0;
+}
+
+.table td{
+  color: #ffffff !important;
+  
+}
+
+.btn {
+  border-radius: 0;
+}
