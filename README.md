@@ -9,7 +9,7 @@
   <img src="docs/bra-surr-start.png" alt="Startsidan i Bra Surr med kategorier i sektioner" width="1100"/>
 </p>
 
-Ett svenskt diskussionsforum i stil med Flashback, byggt med **ASP.NET Core MVC**, **Entity Framework Core** och **SQLite**.
+Ett svenskt diskussionsforum byggt med **ASP.NET Core MVC**, **Entity Framework Core** och **SQLite**.
 Medlemmar kan starta trådar, svara, citera varandra, söka och anmäla inlägg. Moderatorer kan fästa, låsa och radera.
 
 ---
@@ -39,7 +39,7 @@ Varje del är gjord i en egen branch, och jag har gått igenom och godkänt varj
 - Fästa trådar ligger alltid överst
 
 ### 💬 Inlägg och citat
-- Inläggen numreras #1, #2, #3 som på Flashback, och varje inlägg har en egen länk
+- Inläggen numreras #1, #2, #3, och varje inlägg har en egen länk
 - Bredvid inlägget syns författare, roll, år för registrering och antal inlägg
 - **Citera** lägger `[citat=namn]text[/citat]` i svarsrutan, och citatet visas som en ruta med lila kant
 - Citat i citat fungerar, och gamla citat tas bort när man citerar igen
@@ -67,7 +67,7 @@ Varje del är gjord i en egen branch, och jag har gått igenom och godkänt varj
 
 ### 🌙 Design
 - Eget mörkt tema utan ramverk: svart, blått, lila och en glödlinje, samma färgfamilj som [nninnie.se](https://nninnie.se)
-- Täta forumtabeller som på Flashback
+- Täta forumtabeller i klassisk forumstil
 - Mobilanpassat, med sökrutan på egen rad och författaren ovanför texten
 
 ---
