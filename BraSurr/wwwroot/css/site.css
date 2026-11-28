@@ -1,120 +1,701 @@
-:root{
-  --bs-body-bg: #273327;
-  --bs-body-color: #ffffff;
-  --snooker: #51ba53;
-  --snooker-dark: #143315;
-  --snooker-brown: #BA8052;
+/* =========================================================
+   Bra Surr – mörkt tema (skiss B: klassiskt forum i mörkt)
+   Färgerna är samma familj som i nninnie.se: svart, blått,
+   lila och en glödfärg.
+   ========================================================= */
+
+:root {
+    --bg: #07080d;
+    --panel: #0f1220;
+    --row: #121628;
+    --row-alt: #0d1020;
+    --head: #161b33;
+    --line: #232947;
+    --text: #e9eaf2;
+    --muted: #9aa0b8;
+    --blue: #4da3ff;
+    --purple: #9f4dff;
+    --glow: #1428a0;
+    --danger: #ff6b81;
+    --success: #4dd6a0;
+    --radius: 8px;
 }
 
-.navbar-light {
-  background-color: #161A16 !important;
-}
-
-.navbar-brand {
-  color: #ffffff;
-}
-
-.navbar-brand:hover {
-  color: #51ba53;
-}
-
-.nav-link {
-  color: #ffffff !important;
-}
-
-.nav-link:hover {
-  color: #51ba53 !important;
-}
-
-.navbar-toggler {
-  color: #ffffff !important;
-}
-
-.navbar-toggler-icon{
-  color: #ffffff !important;
+* {
+    box-sizing: border-box;
 }
 
 html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    font-size: 15px;
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
 }
 
-.card {
-  border: 15px solid var(--snooker-brown);
-  background-color: var(--snooker);
-  color: var(--snooker-dark);
+a {
+    color: var(--blue);
+    text-decoration: none;
 }
 
-.card-text a{
-  color: var(--snooker-dark);
-  style: 0
+a:hover {
+    text-decoration: underline;
+    text-shadow: 0 0 10px rgba(77, 163, 255, 0.6);
 }
 
-
-.card-text:hover a{
-  color: var(--bs-body-color);
-  style: 0
+:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
 }
 
-.container{
-  color: #ffffff;
+h1 {
+    font-size: 1.6rem;
+    margin: 0.2rem 0 0.1rem;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.8rem;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.wrap {
+    width: min(1100px, 100% - 2rem);
+    margin-inline: auto;
 }
 
-/* Subject */
-.reply-date {
-  font-size: 0.85rem;
-  color: #6c757d;
-  white-space: nowrap;
-  width: 1%;
+main {
+    flex: 1;
+    padding: 1.2rem 0 2.5rem;
 }
 
-.form-control { /* Är en bootstrap, men med rundade kanter, det vill vi ta bort */
-  border-radius: 0;
-  margin-bottom: 15px;
-  margin-top: 15px;
+/* ---------- Tillgänglighet ---------- */
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
 }
 
-.form-control::placeholder {
-  color: #ffffff;
+.skip-link:focus {
+    left: 1rem;
+    top: 1rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    background: var(--glow);
+    color: #fff;
+    border-radius: var(--radius);
 }
 
-.form-select {
-  margin-bottom: 15px;
-  border-radius: 0;
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 
-.table td{
-  color: #ffffff !important;
-  
+/* ---------- Sidhuvud ---------- */
+
+.glow-line {
+    height: 3px;
+    background: linear-gradient(90deg, var(--glow), var(--blue), var(--purple));
+    box-shadow: 0 0 14px var(--blue);
+}
+
+.site-header {
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--text);
+}
+
+.logo span {
+    color: var(--blue);
+    text-shadow: 0 0 10px rgba(77, 163, 255, 0.8);
+}
+
+.logo:hover {
+    text-decoration: none;
+}
+
+.search {
+    flex: 1;
+    min-width: 180px;
+}
+
+.search input {
+    width: 100%;
+}
+
+.user-nav {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.user-nav form {
+    margin: 0;
+}
+
+/* ---------- Formulärfält och knappar ---------- */
+
+input,
+textarea,
+select {
+    font: inherit;
+    color: var(--text);
+    background: var(--row-alt);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.45rem 0.7rem;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(77, 163, 255, 0.2);
+    outline: none;
+}
+
+::placeholder {
+    color: var(--muted);
 }
 
 .btn {
-  border-radius: 0;
+    display: inline-block;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.4rem 0.8rem;
+    cursor: pointer;
+}
+
+.btn:hover {
+    border-color: var(--blue);
+    text-decoration: none;
+    text-shadow: none;
+}
+
+.btn-primary {
+    background: var(--glow);
+    border-color: var(--blue);
+    box-shadow: 0 0 12px rgba(77, 163, 255, 0.4);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 0 18px rgba(77, 163, 255, 0.7);
+}
+
+.btn.small {
+    font-size: 0.8rem;
+    padding: 0.15rem 0.6rem;
+}
+
+.btn.danger,
+.link-button.danger {
+    color: var(--danger);
+}
+
+.link-button {
+    font: inherit;
+    font-size: 0.8rem;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+
+.inline-form {
+    display: inline;
+    margin-left: 0.5rem;
+}
+
+/* ---------- Brödsmulor, rubriker och meddelanden ---------- */
+
+.crumb {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+}
+
+.crumb span {
+    color: var(--blue);
+}
+
+.sub,
+.hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+    margin: 0 0 1rem;
+}
+
+.error-box,
+.message-box {
+    border: 1px solid;
+    border-radius: var(--radius);
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.error-box {
+    border-color: var(--danger);
+    background: rgba(255, 107, 129, 0.08);
+}
+
+/* Rutan med valideringsfel syns bara när det finns fel. */
+.error-box.validation-summary-valid {
+    display: none;
+}
+
+.error-box ul {
+    margin: 0;
+    padding-left: 1.2rem;
+}
+
+.message-box {
+    border-color: var(--success);
+    background: rgba(77, 214, 160, 0.08);
+}
+
+.field-error {
+    color: var(--danger);
+    font-size: 0.8rem;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    vertical-align: middle;
+    padding: 0.05rem 0.5rem;
+    border-radius: 99px;
+    background: rgba(77, 163, 255, 0.15);
+    color: var(--blue);
+}
+
+.badge.locked {
+    background: rgba(159, 77, 255, 0.18);
+    color: #c9a3ff;
+}
+
+/* ---------- Forumtabeller (startsidan, trådlistor, profil) ---------- */
+
+.forum-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--line);
+    margin-bottom: 1.2rem;
+}
+
+.forum-table th {
+    background: var(--head);
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 0.55rem 0.75rem;
+    border-bottom: 2px solid var(--purple);
+}
+
+.forum-table th.section {
+    color: var(--text);
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+}
+
+.forum-table td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+
+.forum-table tbody tr:nth-child(odd) td {
+    background: var(--row);
+}
+
+.forum-table tbody tr:nth-child(even) td {
+    background: var(--row-alt);
+}
+
+.forum-table .title {
+    font-weight: 600;
+}
+
+.forum-table small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.forum-table .num {
+    text-align: right;
+    color: var(--muted);
+    white-space: nowrap;
+    width: 5.5rem;
+}
+
+.forum-table .latest-col,
+.forum-table .latest {
+    width: 32%;
+}
+
+.forum-table .latest a {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 320px;
+}
+
+/* Pricken framför kategorin. Den glöder om något har skrivits det senaste dygnet. */
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3a4060;
+    margin-right: 0.4rem;
+}
+
+.dot.active {
+    background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+}
+
+/* ---------- Verktygsrad och sidor ---------- */
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.8rem;
+}
+
+.sort-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.pager {
+    display: flex;
+    gap: 0.3rem;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin: 0.6rem 0;
+}
+
+.pager a,
+.pager span {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.pager a:hover {
+    border-color: var(--blue);
+    text-decoration: none;
+}
+
+.pager .current {
+    background: var(--glow);
+    border-color: var(--blue);
+}
+
+.mod-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+    border: 1px dashed var(--purple);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.mod-bar form {
+    margin: 0;
+}
+
+/* ---------- Inlägg i en tråd ---------- */
+
+.post,
+.search-hit {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 0.8rem;
+    scroll-margin-top: 1rem;
+}
+
+/* Inlägget man länkats till glöder lite. */
+.post:target {
+    border-color: var(--blue);
+    box-shadow: 0 0 14px rgba(77, 163, 255, 0.35);
+}
+
+.post-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--head);
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+}
+
+.post-head a {
+    font-weight: 600;
+}
+
+.post-body {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+}
+
+.who {
+    display: flex;
+    flex-direction: column;
+    padding: 0.7rem 0.75rem;
+    border-right: 1px solid var(--line);
+    background: var(--row-alt);
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.who .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.role {
+    color: var(--purple);
+    font-weight: 600;
+}
+
+.text,
+.search-body,
+.report-body {
+    padding: 0.7rem 0.9rem;
+    background: var(--row);
+    overflow-wrap: anywhere;
+}
+
+.search-body p,
+.report-body p {
+    margin: 0.3rem 0 0;
+    color: #cfd2e4;
+}
+
+.quote {
+    margin: 0 0 0.6rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--purple);
+    background: var(--row-alt);
+    color: #cfd2e4;
+    font-size: 0.92rem;
+}
+
+.quote small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
+.post-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    padding: 0.4rem 0.75rem;
+    background: var(--row-alt);
+    border-top: 1px solid var(--line);
+}
+
+.post-actions form {
+    margin: 0;
+}
+
+.report summary {
+    list-style: none;
+}
+
+.report summary::-webkit-details-marker {
+    display: none;
+}
+
+.report[open] form {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+}
+
+.report input {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.5rem;
+}
+
+/* ---------- Paneler och formulär ---------- */
+
+.panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: 1rem 1.1rem;
+    margin: 1.2rem 0;
+}
+
+.stack-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: flex-start;
+}
+
+.stack-form input,
+.stack-form textarea {
+    width: 100%;
+}
+
+.stack-form textarea {
+    resize: vertical;
+}
+
+.stack-form .hint {
+    margin: 0;
+}
+
+.form-box {
+    max-width: 420px;
+    margin: 1.5rem auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    padding: 1.4rem 1.5rem;
+}
+
+.form-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.form-box button {
+    margin-top: 0.6rem;
+    align-self: flex-start;
+}
+
+.search-page-form {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.6rem 0 1rem;
+}
+
+.search-page-form input {
+    flex: 1;
+}
+
+.profile dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.2rem 1rem;
+    margin: 0.5rem 0 0;
+}
+
+.profile dt {
+    color: var(--muted);
+}
+
+.profile dd {
+    margin: 0;
+}
+
+.profile .role {
+    margin: 0;
+}
+
+/* ---------- Sidfot ---------- */
+
+.site-footer {
+    border-top: 1px solid var(--line);
+    padding: 1rem 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* ---------- Mobil ---------- */
+
+@media (max-width: 700px) {
+    .header-inner {
+        gap: 0.6rem;
+    }
+
+    .search {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    /* Siffrorna döljs på små skärmar, så att titlarna får plats. */
+    .forum-table .num {
+        display: none;
+    }
+
+    .forum-table .latest-col,
+    .forum-table .latest {
+        width: 40%;
+    }
+
+    .forum-table .latest a {
+        max-width: 140px;
+    }
+
+    /* minmax(0, 1fr) låter kolumnen krympa, så att långa ord inte gör sidan bredare än skärmen. */
+    .post-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .who {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.2rem 0.8rem;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+    }
 }

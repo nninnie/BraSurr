@@ -1,67 +1,58 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>@ViewData["Title"] - Bra Surr</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
-    <link rel="stylesheet" href="~/BraSurr.styles.css" asp-append-version="true"/>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Bra Surr är ett svenskt diskussionsforum med trådar, citat, sök och moderering." />
+    <meta name="theme-color" content="#07080d" />
+    <title>@ViewData["Title"] – Bra Surr</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-<header>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bs-navbar-color border-bottom box-shadow mb-3">
-        <div class="container-fluid">
-            <a class="navbar-brand" asp-area="" asp-controller="Category" asp-action="Index">Bra Surr</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">
-                        <a class="nav-link" asp-area="" asp-controller="Category" asp-action="Index">Home</a>
+<a class="skip-link" href="#main">Hoppa till innehållet</a>
 
-                        <form asp-controller="Search" asp-action="Index" method="get" role="search">
-                            <input name="q" placeholder="Sök…" aria-label="Sök i forumet" />
-                        </form>
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Moderator))
-                            {
-                                <a class="nav-link" asp-controller="Moderation" asp-action="Index">Moderering</a>
-                            }
-                            <span class="nav-link">@User.Identity.Name</span>
-                            <form asp-controller="Account" asp-action="Logout" method="post">
-                                <button type="submit" class="nav-link btn btn-link">Logga ut</button>
-                            </form>
-                        }
-                        else
-                        {
-                            <a class="nav-link" asp-controller="Account" asp-action="Login">Logga in</a>
-                            <a class="nav-link" asp-controller="Account" asp-action="Register">Bli medlem</a>
-                        }
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+@* Den tunna glödande linjen högst upp. *@
+<div class="glow-line" aria-hidden="true"></div>
+
+<header class="site-header">
+    <div class="wrap header-inner">
+        <a class="logo" asp-controller="Category" asp-action="Index">Bra S<span>u</span>rr</a>
+
+        <form class="search" asp-controller="Search" asp-action="Index" method="get" role="search">
+            <input type="search" name="q" placeholder="Sök i trådar och inlägg…" aria-label="Sök i forumet" />
+        </form>
+
+        <nav class="user-nav" aria-label="Konto">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                @if (User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Moderator))
+                {
+                    <a class="btn" asp-controller="Moderation" asp-action="Index">Moderering</a>
+                }
+                <a class="btn" asp-controller="Member" asp-action="Index" asp-route-id="@User.Identity.Name">@User.Identity.Name</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn">Logga ut</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn" asp-controller="Account" asp-action="Login">Logga in</a>
+                <a class="btn btn-primary" asp-controller="Account" asp-action="Register">Bli medlem</a>
+            }
+        </nav>
+    </div>
 </header>
-<div class="container">
-    <main role="main" class="pb-3">
-        @RenderBody()
-    </main>
-</div>
 
-<footer class="border-top footer text-muted">
-    <div class="container">
-        &copy; 2026 - Bra Surr
+<main id="main" class="wrap">
+    @RenderBody()
+</main>
+
+<footer class="site-footer">
+    <div class="wrap">
+        Bra Surr · byggt av <a href="https://nninnie.se">Ninnie Dahlström</a> ·
+        <a href="https://github.com/nninnie/BraSurr">Källkod på GitHub</a>
     </div>
 </footer>
-<script src="~/lib/jquery/dist/jquery.min.js"></script>
-<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/site.js" asp-append-version="true"></script>
-@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

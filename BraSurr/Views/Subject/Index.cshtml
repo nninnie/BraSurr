@@ -65,7 +65,14 @@
                 @if (post.AuthorName != null)
                 {
                     <a class="name" asp-controller="Member" asp-action="Index" asp-route-id="@post.AuthorName">@post.AuthorName</a>
-                    <span class="role">@(post.AuthorRole ?? "Medlem")</span>
+                    @if (post.AuthorRole != null)
+                    {
+                        <span class="role">@post.AuthorRole</span>
+                    }
+                    else
+                    {
+                        <span>Medlem</span>
+                    }
                     <span>Reg: @post.AuthorJoined?.ToString("yyyy")</span>
                     <span>Inlägg: @post.AuthorPostCount</span>
                 }
