@@ -45,11 +45,12 @@ public class CategoryController(AppDbContext _context) : Controller
             Sorted.NumberOfRepliesASC => categories.OrderBy(c => c.Subjects.Sum(s => s.Replies.Count())).ToList(),
             Sorted.NumberOfRepliesDES => categories.OrderByDescending(c => c.Subjects.Sum(s => s.Replies.Count())).ToList(),
             Sorted.ActivityASC => categories.OrderBy(c => c.Subjects.SelectMany(s => s.Replies).OrderBy(r => r.Date).Select(r => r.Date).FirstOrDefault()).ToList(),
-            Sorted.ActivityDES => categories.OrderByDescending(c => c.Subjects.SelectMany(s => s.Replies).OrderByDescending(r => r.Date).Select(r => r.Date).FirstOrDefault()).ToList()
+            Sorted.ActivityDES => categories.OrderByDescending(c => c.Subjects.SelectMany(s => s.Replies).OrderByDescending(r => r.Date).Select(r => r.Date).FirstOrDefault()).ToList(),
+            _ => categories
         };
 
         ViewData["SelectedSort"] = sorted.ToString();
-        ViewData["SearchInput"] = sorted.ToString();
+        ViewData["SearchInput"] = searchInput;
         return View(categories);
     }
     
@@ -77,6 +78,7 @@ public class CategoryController(AppDbContext _context) : Controller
         return RedirectToAction("Index", new { id = category.Id });
     }
 
+    [HttpPost]
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {

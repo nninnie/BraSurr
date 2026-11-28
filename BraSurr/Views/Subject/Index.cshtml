@@ -32,9 +32,9 @@
                     <td>
                         @if (User.IsInRole("Admin"))
                         {
-                            <a asp-controller="Reply" asp-action="Delete" asp-route-id="@reply.Id">
-                                Delete
-                            </a>
+                            <form asp-controller="Reply" asp-action="Delete" asp-route-id="@reply.Id" method="post">
+                                <button type="submit" class="btn btn-link p-0">Radera</button>
+                            </form>
                         }
                         </td>
             </tr>

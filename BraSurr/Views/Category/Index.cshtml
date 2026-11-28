@@ -18,13 +18,12 @@
 
         <form asp-controller="Category" asp-action="Index" method="get">
 
-            <input type="text" name="searchInput" class="form-control" placeholder="Sök...">
-
+            <input type="text" name="searchInput" value="@ViewData["SearchInput"]" class="form-control" placeholder="Sök...">
             <select name="sorted" onchange="this.form.submit()" class="form-select">
                 <option value="@Sorted.AlphabeticalASC" selected="@(selected == Sorted.AlphabeticalASC.ToString() ? "selected" : null)">A-Ö</option>
                 <option value="@Sorted.AlphabeticalDES" selected="@(selected == Sorted.AlphabeticalDES.ToString() ? "selected" : null)">Ö-A</option>
-                <option value="@Sorted.CreatedDateASC" selected="@(selected == Sorted.CreatedDateASC.ToString() ? "selected" : null)">Yngst till äldst</option>
-                <option value="@Sorted.CreatedDateDES" selected="@(selected == Sorted.CreatedDateDES.ToString() ? "selected" : null)">Äldst till yngst</option>
+                <option value="@Sorted.CreatedDateASC" selected="@(selected == Sorted.CreatedDateASC.ToString() ? "selected" : null)">Äldst först</option>
+                <option value="@Sorted.CreatedDateDES" selected="@(selected == Sorted.CreatedDateDES.ToString() ? "selected" : null)">Nyast först</option>
                 <option value="@Sorted.NumberOfRepliesASC" selected="@(selected == Sorted.NumberOfRepliesASC.ToString() ? "selected" : null)">Färst svar till flest svar</option>
                 <option value="@Sorted.NumberOfRepliesDES" selected="@(selected == Sorted.NumberOfRepliesDES.ToString() ? "selected" : null)">Flest svar till färst svar</option>
                 <option value="@Sorted.ActivityASC" selected="@(selected == Sorted.ActivityASC.ToString() ? "selected" : null)">Aktivitet färst till mest</option>
@@ -52,7 +51,9 @@
                         <a asp-controller="Category" asp-action="CategorySubjects" asp-route-id="@category.Id" class="btn btn-primary">Visa trådar</a>
                         @if (User.IsInRole("Admin"))
                         {
-                            <a asp-controller="Category" asp-action="Delete" asp-route-id="@category.Id" method="post" class="btn btn-danger">Radera tråd</a>
+                            <form asp-controller="Category" asp-action="Delete" asp-route-id="@category.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-danger">Radera kategori</button>
+                            </form>
                         }
                     </div>
                 </div>

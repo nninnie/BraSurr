@@ -1,0 +1,17 @@
+@{
+    var statusCode = (int)ViewData["StatusCode"]!;
+    ViewData["Title"] = statusCode == 404 ? "Sidan finns inte" : "Något gick fel";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+@if (statusCode == 404)
+{
+    <p>Sidan du letar efter finns inte, eller så har den tagits bort.</p>
+}
+else
+{
+    <p>Något gick fel. Försök igen om en stund.</p>
+}
+
+<a asp-controller="Category" asp-action="Index">Till forumets start</a>
