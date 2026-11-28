@@ -7,6 +7,9 @@ obj/
 .idea/
 *.user
 
+# Publiceringsprofiler från Visual Studio (Azure)
+**/Properties/PublishProfiles/
+
 # Lokal databas
 *.db
 *.db-shm

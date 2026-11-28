@@ -1,10 +1,26 @@
 @model LoginViewModel
+@using BraSurr.Data
+@inject IConfiguration Configuration
 @{
     ViewData["Title"] = "Logga in";
+    // Demolösenordet hämtas från inställningarna. Saknas det visas ingen demoruta.
+    var demoPassword = Configuration["Demo:Password"];
 }
 
 <div class="form-box">
     <h1>Logga in</h1>
+
+    @if (!string.IsNullOrEmpty(demoPassword))
+    {
+        <div class="demo-box">
+            <strong>Testa utan att bli medlem</strong>
+            <p>
+                Medlem: <code>@SeedDataProvider.DemoUserName</code><br />
+                Moderator: <code>@SeedDataProvider.DemoModeratorName</code><br />
+                Lösenord: <code>@demoPassword</code>
+            </p>
+        </div>
+    }
 
     <form asp-action="Login" method="post">
         <div asp-validation-summary="ModelOnly" class="error-box"></div>

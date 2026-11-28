@@ -38,6 +38,7 @@ public static class SeedDataProvider
         }
 
         await SeedAdminAsync(userManager, configuration);
+        await SeedDemoAccountsAsync(userManager, configuration);
 
         // Exempelinnehållet läggs bara in när databasen är tom.
         if (await context.Categories.AnyAsync())
@@ -184,7 +185,7 @@ public static class SeedDataProvider
         return new Category { Title = title, Description = description, Section = section, SortOrder = sortOrder };
     }
 
-    // Admin skapas bara om användarnamn och lösenord finns i inställningarna (user secrets).
+    // Admin skapas bara om användarnamn och lösenord finns i inställningarna (user secrets eller Azure).
     private static async Task SeedAdminAsync(UserManager<AppUser> userManager, IConfiguration configuration)
     {
         var userName = configuration["Admin:UserName"];
@@ -195,17 +196,58 @@ public static class SeedDataProvider
             return;
         }
 
-        if (await userManager.FindByNameAsync(userName) != null)
+        await CreateLoginUserAsync(userManager, userName, password, Roles.Admin);
+    }
+
+    // Två demokonton som alla besökare får använda: en vanlig medlem och en moderator.
+    // De skapas bara om Demo:Password finns i inställningarna. Lösenordet visas på inloggningssidan.
+    public const string DemoUserName = "demo";
+    public const string DemoModeratorName = "demo_mod";
+
+    private static async Task SeedDemoAccountsAsync(UserManager<AppUser> userManager, IConfiguration configuration)
+    {
+        var password = configuration["Demo:Password"];
+        if (string.IsNullOrEmpty(password))
         {
             return;
         }
 
-        var admin = new AppUser { UserName = userName };
-        var result = await userManager.CreateAsync(admin, password);
-        if (result.Succeeded)
+        var demo = await CreateLoginUserAsync(userManager, DemoUserName, password, null);
+        var demoModerator = await CreateLoginUserAsync(userManager, DemoModeratorName, password, Roles.Moderator);
+
+        // Lösenordet är offentligt, så kontona ska inte kunna låsas av någon som skriver fel lösenord.
+        foreach (var user in new[] { demo, demoModerator })
         {
-            await userManager.AddToRoleAsync(admin, Roles.Admin);
+            if (user != null)
+            {
+                await userManager.SetLockoutEnabledAsync(user, false);
+            }
         }
+    }
+
+    // Skapar en användare som kan logga in, om den inte redan finns.
+    private static async Task<AppUser?> CreateLoginUserAsync(UserManager<AppUser> userManager, string userName,
+        string password, string? role)
+    {
+        var existing = await userManager.FindByNameAsync(userName);
+        if (existing != null)
+        {
+            return existing;
+        }
+
+        var user = new AppUser { UserName = userName };
+        var result = await userManager.CreateAsync(user, password);
+        if (!result.Succeeded)
+        {
+            return null;
+        }
+
+        if (role != null)
+        {
+            await userManager.AddToRoleAsync(user, role);
+        }
+
+        return user;
     }
 
     // Demo-användarna får inget lösenord, så det går inte att logga in som dem.
