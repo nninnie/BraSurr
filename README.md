@@ -16,10 +16,9 @@ Medlemmar kan starta trådar, svara, citera varandra, söka och anmäla inlägg.
 
 ## 🌱 Bakgrund
 
-Bra Surr började som **BlixtSchack**, ett grupparbete i kursen **Agil systemutveckling** på YH Akademin.
-Kursen handlade om att arbeta agilt i grupp, med sprintar, working agreement och retrospektiv, och appen var ett övningsprojekt.
+Bra Surr började som **BlixtSchack** i kursen **Agil systemutveckling** på YH Akademin. Kursen handlade om att arbeta agilt i grupp, med sprintar, working agreement och retrospektiv. Målet var inte att bli klara med appen, så vi hann bygga grunden.
 
-Efter kursen tog jag koden och gjorde den till mitt eget projekt. Med hjälp av **Claude** (AI) har jag:
+Efter kursen byggde jag färdigt forumet själv tillsammans med **Claude** (AI). Syftet var att lära mig arbeta med en AI-assistent i ett riktigt projekt: vad den kan göra, hur man styr den och hur man granskar det den gör. Det här har jag gjort:
 
 - bytt namn och gett forumet en egen design i mörkt tema,
 - täppt till säkerhetshål och rättat buggar,
