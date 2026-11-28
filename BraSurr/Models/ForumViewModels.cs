@@ -84,3 +84,23 @@ public class PagerModel
     public string Action { get; set; } = "";
     public Dictionary<string, string> RouteValues { get; set; } = new();
 }
+
+// En träff i sökningen. Kan vara en trådstart eller ett svar.
+public class SearchHit
+{
+    public int SubjectId { get; set; }
+    public string SubjectTitle { get; set; } = "";
+    public string CategoryTitle { get; set; } = "";
+    public string? AuthorName { get; set; }
+    public DateTime Date { get; set; }
+    public int PostNumber { get; set; }
+    public string Snippet { get; set; } = "";
+}
+
+public class SearchViewModel
+{
+    public string Query { get; set; } = "";
+    public List<SearchHit> Hits { get; set; } = new();
+    public int TotalHits { get; set; }
+    public PagerModel Pager { get; set; } = new();
+}
