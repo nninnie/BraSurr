@@ -80,7 +80,7 @@ public static class SeedDataProvider
         context.Replies.Add(new Reply
         {
             Subject = music, Author = v70fan, Date = now.AddMinutes(-30),
-            BodyText = "[citat=kockjohan]Ljudet av min V70 som startar.[/citat]\nDet var jag som skrev det, men jag håller med mig själv."
+            BodyText = "[citat=kockjohan]Ljudet av min V70 som startar.[/citat]\nÄntligen någon som förstår! Bästa ljudet som finns."
         });
 
         var welcome = new Subject
